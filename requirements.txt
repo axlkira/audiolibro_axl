@@ -1,0 +1,9 @@
+torch>=2.0
+fastapi
+uvicorn[standard]
+python-multipart
+Pillow
+numpy
+PyMuPDF
+pydub
+requests

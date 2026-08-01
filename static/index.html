@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Audiolibro AXL</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #232734;
+      --border: #2e3344;
+      --text: #e4e6eb;
+      --text-dim: #8b8f9d;
+      --accent: #7c5cfc;
+      --accent-glow: rgba(124, 92, 252, 0.4);
+      --success: #4ade80;
+      --error: #f87171;
+      --warning: #fbbf24;
+      --radius: 12px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .container {
+      max-width: 900px;
+      width: 100%;
+      padding: 40px 24px;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .header h1 {
+      font-size: 32px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+
+    .header p {
+      color: var(--text-dim);
+      font-size: 15px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-title .icon {
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent);
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    /* Upload zone */
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 48px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      position: relative;
+    }
+
+    .upload-zone:hover {
+      border-color: var(--accent);
+      background: rgba(124, 92, 252, 0.05);
+    }
+
+    .upload-zone.dragover {
+      border-color: var(--accent);
+      background: rgba(124, 92, 252, 0.1);
+      box-shadow: 0 0 24px var(--accent-glow);
+    }
+
+    .upload-zone .upload-icon {
+      font-size: 48px;
+      margin-bottom: 12px;
+    }
+
+    .upload-zone .upload-text {
+      font-size: 16px;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .upload-zone .upload-hint {
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+
+    .upload-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .upload-zone.has-file {
+      border-style: solid;
+      border-color: var(--success);
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 14px 24px;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+      width: 100%;
+      justify-content: center;
+      margin-top: 20px;
+    }
+
+    .btn-primary:hover {
+      background: #6d4ff0;
+      box-shadow: 0 4px 20px var(--accent-glow);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--surface2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--error);
+      border: 1px solid var(--error);
+      padding: 8px 14px;
+      font-size: 13px;
+    }
+
+    .btn-danger:hover {
+      background: rgba(248, 113, 113, 0.1);
+    }
+
+    .btn-download {
+      background: var(--success);
+      color: #0f1117;
+    }
+
+    .btn-download:hover {
+      background: #45c876;
+    }
+
+    /* File info */
+    .file-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px;
+      background: var(--surface2);
+      border-radius: 10px;
+      margin-top: 16px;
+    }
+
+    .file-info .file-icon {
+      font-size: 28px;
+    }
+
+    .file-info .file-details {
+      flex: 1;
+    }
+
+    .file-info .file-name {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .file-info .file-size {
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    /* Progress */
+    .progress-container {
+      margin-top: 20px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: var(--surface2);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), #a78bfa);
+      border-radius: 4px;
+      transition: width 0.3s ease;
+      width: 0%;
+    }
+
+    .progress-text {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+
+    .progress-message {
+      font-size: 14px;
+      color: var(--text);
+      margin-top: 12px;
+      text-align: center;
+    }
+
+    /* Status badges */
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .badge-pending { background: rgba(139, 143, 157, 0.2); color: var(--text-dim); }
+    .badge-processing { background: rgba(124, 92, 252, 0.2); color: var(--accent); }
+    .badge-completed { background: rgba(74, 222, 128, 0.2); color: var(--success); }
+    .badge-error { background: rgba(248, 113, 113, 0.2); color: var(--error); }
+
+    /* Projects list */
+    .project-item {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      transition: border-color 0.2s;
+    }
+
+    .project-item:hover {
+      border-color: var(--accent);
+    }
+
+    .project-info {
+      flex: 1;
+    }
+
+    .project-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .project-meta {
+      font-size: 12px;
+      color: var(--text-dim);
+      display: flex;
+      gap: 16px;
+    }
+
+    .project-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Chapter list */
+    .chapter-list {
+      margin-top: 16px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .chapter-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      border: 1px solid transparent;
+      margin-bottom: 4px;
+    }
+
+    .chapter-item:hover {
+      background: var(--surface2);
+      border-color: var(--border);
+    }
+
+    .chapter-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .dot-pending { background: var(--text-dim); }
+    .dot-in-progress { background: var(--warning); animation: pulse 1.5s infinite; }
+    .dot-completed { background: var(--success); }
+    .dot-error { background: var(--error); }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .chapter-name {
+      flex: 1;
+      color: var(--text);
+    }
+
+    .chapter-progress {
+      color: var(--text-dim);
+      font-size: 12px;
+    }
+
+    .chapter-download {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 12px;
+    }
+
+    .chapter-download:hover {
+      text-decoration: underline;
+    }
+
+    /* Hidden */
+    .hidden { display: none !important; }
+
+    /* Spinner */
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 32px;
+      color: var(--text-dim);
+      font-size: 14px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 20px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 4px;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 12px;
+      text-align: center;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-dim);
+      transition: all 0.2s;
+    }
+
+    .tab.active {
+      background: var(--surface2);
+      color: var(--text);
+    }
+
+    .tab:hover:not(.active) {
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Audiolibro AXL</h1>
+      <p>Convierte tus libros PDF en audiolibros con voz natural</p>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" id="tabNew">Nuevo audiolibro</div>
+      <div class="tab" id="tabProjects">Mis proyectos</div>
+    </div>
+
+    <!-- Tab: Nuevo -->
+    <div id="panelNew">
+      <div class="card">
+        <div class="card-title">
+          <span class="icon">+</span>
+          Subir PDF
+        </div>
+
+        <div class="upload-zone" id="uploadZone">
+          <div class="upload-icon">📄</div>
+          <div class="upload-text">Arrastra tu PDF aquí o haz clic para seleccionar</div>
+          <div class="upload-hint">Archivo PDF hasta 2000 páginas</div>
+          <input type="file" id="fileInput" accept=".pdf">
+        </div>
+
+        <div id="fileInfo" class="file-info hidden">
+          <span class="file-icon">📕</span>
+          <div class="file-details">
+            <div class="file-name" id="fileName"></div>
+            <div class="file-size" id="fileSize"></div>
+          </div>
+          <button class="btn-secondary" id="btnRemoveFile" style="padding: 8px 14px; font-size: 13px;">Quitar</button>
+        </div>
+
+        <button class="btn btn-primary" id="btnUpload" disabled>
+          Crear proyecto de audiolibro
+        </button>
+      </div>
+    </div>
+
+    <!-- Tab: Proyectos -->
+    <div id="panelProjects" class="hidden">
+      <div class="card">
+        <div class="card-title">
+          <span class="icon">📚</span>
+          Proyectos existentes
+        </div>
+        <div id="projectsList">
+          <div class="empty-state">No hay proyectos todavía</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel de procesamiento -->
+    <div id="processingPanel" class="card hidden">
+      <div class="card-title">
+        <span class="icon"><span class="spinner"></span></span>
+        <span id="processingTitle">Procesando...</span>
+      </div>
+
+      <div class="progress-container">
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-text">
+          <span id="progressPercent">0%</span>
+          <span id="progressDetail"></span>
+        </div>
+        <div class="progress-message" id="progressMessage"></div>
+      </div>
+
+      <!-- Chapter list -->
+      <div class="chapter-list" id="chapterList"></div>
+
+      <!-- Download buttons -->
+      <div id="downloadSection" class="hidden" style="margin-top: 20px; display: flex; gap: 12px;">
+        <a href="#" class="btn btn-download" id="btnDownloadFinal" style="flex: 1; justify-content: center; text-decoration: none;">
+          Descargar audiolibro completo
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const API = '/api';
+
+    let selectedFile = null;
+    let currentProjectId = null;
+    let statusInterval = null;
+
+    // ─── Tabs ──────────────────────────────────────────────────────────────
+    $('tabNew').addEventListener('click', () => {
+      $('tabNew').classList.add('active');
+      $('tabProjects').classList.remove('active');
+      $('panelNew').classList.remove('hidden');
+      $('panelProjects').classList.add('hidden');
+    });
+
+    $('tabProjects').addEventListener('click', () => {
+      $('tabProjects').classList.add('active');
+      $('tabNew').classList.remove('active');
+      $('panelProjects').classList.remove('hidden');
+      $('panelNew').classList.add('hidden');
+      loadProjects();
+    });
+
+    // ─── Upload zone ───────────────────────────────────────────────────────
+    const uploadZone = $('uploadZone');
+    const fileInput = $('fileInput');
+
+    uploadZone.addEventListener('dragover', e => {
+      e.preventDefault();
+      uploadZone.classList.add('dragover');
+    });
+
+    uploadZone.addEventListener('dragleave', () => {
+      uploadZone.classList.remove('dragover');
+    });
+
+    uploadZone.addEventListener('drop', e => {
+      e.preventDefault();
+      uploadZone.classList.remove('dragover');
+      if (e.dataTransfer.files.length) {
+        handleFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    fileInput.addEventListener('change', e => {
+      if (e.target.files.length) {
+        handleFile(e.target.files[0]);
+      }
+    });
+
+    function handleFile(file) {
+      if (!file.name.toLowerCase().endsWith('.pdf')) {
+        alert('Solo se aceptan archivos PDF');
+        return;
+      }
+      selectedFile = file;
+      $('fileName').textContent = file.name;
+      $('fileSize').textContent = formatSize(file.size);
+      $('fileInfo').classList.remove('hidden');
+      uploadZone.classList.add('has-file');
+      $('btnUpload').disabled = false;
+    }
+
+    $('btnRemoveFile').addEventListener('click', () => {
+      selectedFile = null;
+      fileInput.value = '';
+      $('fileInfo').classList.add('hidden');
+      uploadZone.classList.remove('has-file');
+      $('btnUpload').disabled = true;
+    });
+
+    // ─── Upload ────────────────────────────────────────────────────────────
+    $('btnUpload').addEventListener('click', async () => {
+      if (!selectedFile) return;
+      $('btnUpload').disabled = true;
+      $('btnUpload').textContent = 'Subiendo...';
+
+      const fd = new FormData();
+      fd.append('file', selectedFile);
+
+      try {
+        const resp = await fetch(`${API}/upload`, { method: 'POST', body: fd });
+        if (!resp.ok) {
+          const err = await resp.json();
+          throw new Error(err.detail || 'Error al subir');
+        }
+        const data = await resp.json();
+        currentProjectId = data.project_id;
+
+        // Mostrar info del libro
+        $('processingTitle').textContent = data.book_title;
+        $('processingPanel').classList.remove('hidden');
+        $('progressMessage').textContent = `${data.total_pages} páginas | ${data.total_chapters} capítulos | ${data.total_segments} segmentos`;
+
+        // Iniciar procesamiento
+        await fetch(`${API}/start/${data.project_id}`, { method: 'POST' });
+        startStatusPolling(data.project_id);
+
+      } catch (e) {
+        alert('Error: ' + e.message);
+        $('btnUpload').disabled = false;
+        $('btnUpload').textContent = 'Crear proyecto de audiolibro';
+      }
+    });
+
+    // ─── Status polling ────────────────────────────────────────────────────
+    function startStatusPolling(projectId) {
+      if (statusInterval) clearInterval(statusInterval);
+      statusInterval = setInterval(() => pollStatus(projectId), 2000);
+      pollStatus(projectId);
+    }
+
+    async function pollStatus(projectId) {
+      try {
+        const resp = await fetch(`${API}/status/${projectId}`);
+        if (!resp.ok) return;
+        const data = await resp.json();
+
+        // Progress bar
+        const pct = data.progress_percent || 0;
+        $('progressFill').style.width = pct + '%';
+        $('progressPercent').textContent = pct + '%';
+        $('progressDetail').textContent = `${data.completed_segments}/${data.total_segments} segmentos | ${data.completed_chapters}/${data.total_chapters} capítulos`;
+        $('progressMessage').textContent = data.message || '';
+
+        // Chapter list
+        renderChapters(data.chapters, projectId);
+
+        // Download
+        if (data.has_final_audio) {
+          $('downloadSection').classList.remove('hidden');
+          $('btnDownloadFinal').href = `${API}/download/${projectId}`;
+          $('processingTitle').innerHTML = 'Audiolibro completado!';
+          $('processingTitle').style.color = 'var(--success)';
+        }
+
+        // Stop polling if completed or error
+        if (data.status === 'completed' || data.status === 'error') {
+          clearInterval(statusInterval);
+          statusInterval = null;
+          if (data.status === 'error') {
+            $('processingTitle').textContent = 'Error';
+            $('processingTitle').style.color = 'var(--error)';
+          }
+        }
+      } catch (e) {
+        console.error('Status error:', e);
+      }
+    }
+
+    function renderChapters(chapters, projectId) {
+      if (!chapters || !chapters.length) return;
+      const html = chapters.map((ch, i) => {
+        const dotClass = ch.status === 'completed' ? 'dot-completed'
+                      : ch.status === 'in_progress' ? 'dot-in-progress'
+                      : ch.status === 'error' ? 'dot-error'
+                      : 'dot-pending';
+        const progress = `${ch.completed_segments}/${ch.total_segments}`;
+        const download = ch.status === 'completed' && ch.audio_path
+          ? `<a class="chapter-download" href="${API}/download/${projectId}/chapter/${i}">Descargar</a>`
+          : '';
+        return `
+          <div class="chapter-item">
+            <span class="chapter-status-dot ${dotClass}"></span>
+            <span class="chapter-name">${escapeHtml(ch.title)}</span>
+            <span class="chapter-progress">${progress}</span>
+            ${download}
+          </div>
+        `;
+      }).join('');
+      $('chapterList').innerHTML = html;
+    }
+
+    // ─── Projects list ─────────────────────────────────────────────────────
+    async function loadProjects() {
+      try {
+        const resp = await fetch(`${API}/projects`);
+        const projects = await resp.json();
+
+        if (!projects.length) {
+          $('projectsList').innerHTML = '<div class="empty-state">No hay proyectos todavía</div>';
+          return;
+        }
+
+        const html = projects.map(p => {
+          const badge = p.status === 'completed' ? 'badge-completed'
+                      : p.status === 'error' ? 'badge-error'
+                      : p.status === 'processing' ? 'badge-processing'
+                      : 'badge-pending';
+          const statusText = p.status === 'completed' ? 'Completado'
+                           : p.status === 'error' ? 'Error'
+                           : p.status === 'processing' ? 'En proceso'
+                           : 'Pendiente';
+          const downloadBtn = p.has_final_audio
+            ? `<a class="btn btn-download" href="${API}/download/${p.project_id}" style="padding: 8px 14px; font-size: 13px; text-decoration: none;">Descargar</a>`
+            : '';
+          const resumeBtn = p.status !== 'completed' && p.status !== 'processing'
+            ? `<button class="btn-secondary btn" onclick="resumeProject('${p.project_id}')" style="padding: 8px 14px; font-size: 13px;">Continuar</button>`
+            : '';
+          return `
+            <div class="project-item">
+              <div class="project-info">
+                <div class="project-title">${escapeHtml(p.book_title)}</div>
+                <div class="project-meta">
+                  <span>${p.total_pages} páginas</span>
+                  <span>Capítulos: ${p.progress}</span>
+                  <span class="badge ${badge}">${statusText}</span>
+                </div>
+              </div>
+              <div class="project-actions">
+                ${resumeBtn}
+                ${downloadBtn}
+                <button class="btn-danger" onclick="deleteProject('${p.project_id}')">Eliminar</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+        $('projectsList').innerHTML = html;
+      } catch (e) {
+        $('projectsList').innerHTML = '<div class="empty-state">Error cargando proyectos</div>';
+      }
+    }
+
+    window.resumeProject = async function(projectId) {
+      try {
+        const resp = await fetch(`${API}/start/${projectId}`, { method: 'POST' });
+        if (!resp.ok) {
+          const err = await resp.json();
+          throw new Error(err.detail || 'Error');
+        }
+        currentProjectId = projectId;
+        $('processingPanel').classList.remove('hidden');
+        $('processingTitle').textContent = 'Reanudando...';
+        $('processingTitle').style.color = '';
+        startStatusPolling(projectId);
+      } catch (e) {
+        alert('Error: ' + e.message);
+      }
+    };
+
+    window.deleteProject = async function(projectId) {
+      if (!confirm('¿Eliminar este proyecto y todos sus audios?')) return;
+      try {
+        await fetch(`${API}/projects/${projectId}`, { method: 'DELETE' });
+        loadProjects();
+      } catch (e) {
+        alert('Error al eliminar');
+      }
+    };
+
+    // ─── Utils ─────────────────────────────────────────────────────────────
+    function formatSize(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / 1024 / 1024).toFixed(1) + ' MB';
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+  </script>
+</body>
+</html>
